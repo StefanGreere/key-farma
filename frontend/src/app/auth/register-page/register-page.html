@@ -1,0 +1,76 @@
+<main class="auth-page">
+    @if (registeredRole(); as role) {
+    <section class="auth-card">
+        <h1>Cont creat</h1>
+        @if (role === 'farmacist') {
+        <p>Contul de farmacist trebuie verificat de un administrator inainte de a putea confirma stocuri.</p>
+        } @else {
+        <p>Te poti autentifica acum.</p>
+        }
+        <a class="primary-link" routerLink="/login">Mergi la autentificare</a>
+    </section>
+    } @else {
+    <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <h1>Creeaza cont</h1>
+
+        <fieldset class="role-choice">
+            <legend>Tip cont</legend>
+            <label><input type="radio" formControlName="role" value="pacient" /> Pacient</label>
+            <label><input type="radio" formControlName="role" value="farmacist" /> Farmacist</label>
+        </fieldset>
+
+        <label for="fullName">Nume complet</label>
+        <input id="fullName" type="text" formControlName="fullName" autocomplete="name" />
+        @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+        <p class="field-error">Introdu numele (maxim 80 de caractere).</p>
+        }
+
+        <label for="email">Email</label>
+        <input id="email" type="email" formControlName="email" autocomplete="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p class="field-error">Introdu o adresa de email valida.</p>
+        }
+
+        <label for="password">Parola</label>
+        <input id="password" type="password" formControlName="password" autocomplete="new-password" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p class="field-error">Parola trebuie sa aiba intre 8 si 72 de caractere.</p>
+        }
+
+        <label for="confirmPassword">Confirma parola</label>
+        <input id="confirmPassword" type="password" formControlName="confirmPassword" autocomplete="new-password" />
+        @if (form.controls.confirmPassword.touched && form.hasError('passwordsMismatch')) {
+        <p class="field-error">Parolele nu coincid.</p>
+        }
+
+        @if (form.controls.role.value === 'farmacist') {
+        <label for="pharmacy">Farmacia ta</label>
+        <select id="pharmacy" formControlName="pharmacyOid">
+            <option [ngValue]="null" disabled>
+                {{ pharmaciesLoading() ? 'Se incarca farmaciile...' : 'Alege farmacia' }}
+            </option>
+            @for (pharmacy of pharmacies(); track pharmacy.oid) {
+            <option [ngValue]="pharmacy.oid">{{ pharmacy.label }}</option>
+            }
+        </select>
+        @if (form.controls.pharmacyOid.touched && form.controls.pharmacyOid.invalid) {
+        <p class="field-error">Alege farmacia la care lucrezi.</p>
+        }
+        }
+
+        @if (errorMessage()) {
+        <p class="form-error" role="alert">{{ errorMessage() }}</p>
+        }
+
+        <button type="submit" [disabled]="loading()">
+            {{ loading() ? 'Se creeaza contul...' : 'Creeaza cont' }}
+        </button>
+
+        <p class="auth-links">
+            Ai deja cont? <a routerLink="/login">Autentifica-te</a>
+            <br />
+            <a routerLink="/">Inapoi la harta</a>
+        </p>
+    </form>
+    }
+</main>

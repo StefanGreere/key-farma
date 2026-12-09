@@ -1,0 +1,17 @@
+<arcgis-map [basemap]="basemap" center="26.1025,44.4268" zoom="12" (arcgisViewReadyChange)="onViewReady($event)">
+  <arcgis-zoom slot="top-left"></arcgis-zoom>
+  <arcgis-locate slot="top-left"></arcgis-locate>
+</arcgis-map>
+
+<nav class="user-menu">
+  @if (auth.user(); as user) {
+  <span class="user-name">{{ user.full_name || user.email }} ({{ user.role }})</span>
+  @if (user.role === 'farmacist') {
+  <a routerLink="/farmacist">Panou farmacist</a>
+  }
+  <button type="button" (click)="logout()">Iesire</button>
+  } @else {
+  <a routerLink="/login">Autentificare</a>
+  <a routerLink="/register">Cont nou</a>
+  }
+</nav>
