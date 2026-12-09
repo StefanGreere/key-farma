@@ -113,9 +113,11 @@ export class RegisterPage {
         this.pharmaciesLoading.set(true);
         try {
             const layer = new FeatureLayer({ url: environment.pharmaciesLayerUrl });
+            await layer.load();
+            const oidField = layer.objectIdField;
             const result = await layer.queryFeatures({
                 where: '1=1',
-                outFields: ['name', 'address'],
+                outFields: [oidField, 'name', 'address'],
                 returnGeometry: false,
                 orderByFields: ['name'],
             });
@@ -124,7 +126,7 @@ export class RegisterPage {
                     const name = feature.attributes['name'] as string;
                     const address = feature.attributes['address'] as string | null;
                     return {
-                        oid: feature.attributes[layer.objectIdField] as number,
+                        oid: feature.attributes[oidField] as number,
                         label: address ? `${name} - ${address}` : name,
                     };
                 }),
