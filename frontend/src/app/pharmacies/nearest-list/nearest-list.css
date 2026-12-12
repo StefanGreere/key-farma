@@ -1,0 +1,92 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin: 12px 0 2px;
+  color: #263238;
+  font-size: 0.9rem;
+}
+
+.origin {
+  margin: 0 0 6px;
+  color: #78909c;
+  font-size: 0.75rem;
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 4px;
+  border: none;
+  border-top: 1px solid #eceff1;
+  background: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: #e0f2f1;
+  outline: none;
+}
+
+.dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  color: #263238;
+  font-size: 0.85rem;
+}
+
+.address,
+.meta {
+  overflow: hidden;
+  color: #607d8b;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pharmacist {
+  margin-left: 4px;
+  color: #1a237e;
+}
+
+.distance {
+  flex: none;
+  color: #00796b;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.info {
+  margin: 0;
+  padding: 8px 0;
+  color: #546e7a;
+  font-size: 0.8rem;
+}
+
+.info.error {
+  color: #c62828;
+}
