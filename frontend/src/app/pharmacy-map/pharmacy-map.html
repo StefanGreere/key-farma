@@ -1,5 +1,14 @@
 <arcgis-map [basemap]="basemap" center="26.1025,44.4268" zoom="12" (arcgisViewReadyChange)="onViewReady($event)">
-  <arcgis-zoom slot="top-left"></arcgis-zoom>
+  <div class="map-controls">
+    <app-medication-search (medicationSelected)="onMedicationSelected($event)" />
+
+    @if (selectedMedication(); as medication) {
+    <section class="search-panel" aria-label="Filtre pentru stoc">
+      <p class="selection">Stoc pentru: <strong>{{ medicationLabel(medication) }}</strong></p>
+      <app-freshness-filter [(selected)]="freshnessFilter" />
+    </section>
+    }
+  </div>  <arcgis-zoom slot="top-left"></arcgis-zoom>
   <arcgis-locate slot="top-left"></arcgis-locate>
 </arcgis-map>
 

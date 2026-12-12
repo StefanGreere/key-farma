@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import FeatureLayer from '@arcgis/core/layers/FeatureLayer.js';
 import PopupTemplate from '@arcgis/core/PopupTemplate.js';
@@ -16,16 +16,34 @@ import { environment } from '../../environments/environment';
 
 import { AuthService } from '../auth/auth.service';
 
+import { MedicationSearch } from '../medications/medication-search/medication-search';
+import { Medication } from '../medications/medication.models';
+
+import { medicationLabel } from '../medications/medication.models';
+import { FreshnessFilter } from '../stock/freshness-filter/freshness-filter';
+import { IN_STOCK_FRESHNESS, InStockFreshness } from '../stock/freshness';
+
 @Component({
   selector: 'app-pharmacy-map',
   templateUrl: './pharmacy-map.html',
   styleUrl: './pharmacy-map.css',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [RouterLink],
+  imports: [RouterLink, MedicationSearch, FreshnessFilter],
 })
 export class PharmacyMap {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+
+  // medicamentul ales in bara de cautare, il folosim la T14 pentru stocul de pe harta
+  protected readonly selectedMedication = signal<Medication | null>(null);
+
+  // clasele de actualitate afisate, T14 le trimite la server ca filtru
+  protected readonly freshnessFilter = signal<InStockFreshness[]>([...IN_STOCK_FRESHNESS]);
+  protected readonly medicationLabel = medicationLabel;
+
+  protected onMedicationSelected(medication: Medication | null): void {
+    this.selectedMedication.set(medication);
+  }
 
   protected logout(): void {
     this.auth.logout();
