@@ -1,7 +1,7 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of, switchMap } from 'rxjs';
+import { EMPTY, catchError, firstValueFrom, of, switchMap } from 'rxjs';
 
 import Basemap from '@arcgis/core/Basemap.js';
 import Graphic from '@arcgis/core/Graphic.js';
@@ -28,8 +28,9 @@ import { Medication, medicationLabel } from '../medications/medication.models';
 import { NearestList } from '../pharmacies/nearest-list/nearest-list';
 import { GeoPoint, NearestPharmacy, PharmacyFeatureCollection } from '../pharmacies/pharmacy.models';
 import { PharmacyService } from '../pharmacies/pharmacy.service';
-import { createStockLayer } from '../pharmacies/stock-layer';
+import { createStockLayer, stockAttributes } from '../pharmacies/stock-layer';
 import { ReportTarget } from '../pharmacies/stock-popup';
+import { LiveStockChange, RealtimeService } from '../realtime/realtime.service';
 import { RoutePanel, RouteState } from '../routing/route-panel/route-panel';
 import { RouteDestination, RouteOption, findFastestRoute } from '../routing/routing';
 import { getCurrentPosition } from '../shared/geolocation';
@@ -53,6 +54,13 @@ export class PharmacyMap {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly pharmacyService = inject(PharmacyService);
+  private readonly realtime = inject(RealtimeService);
+
+  // true cat timp conexiunea Socket.IO e activa (indicatorul "Live" din panou)
+  protected readonly live = this.realtime.connected;
+  // creste la fiecare actualizare live, ca lista celor mai apropiate farmacii sa fie ceruta din nou
+  protected readonly liveTick = signal(0);
+  protected readonly listRefreshKey = computed(() => this.refreshTick() + this.liveTick());
 
   // medicamentul ales in bara de cautare
   protected readonly selectedMedication = signal<Medication | null>(null);
@@ -128,6 +136,14 @@ export class PharmacyMap {
         takeUntilDestroyed(),
       )
       .subscribe((result) => this.showStock(result));
+
+    // T22: actualizarile live pentru medicamentul ales; la alt medicament, abonarea veche se inchide
+    toObservable(this.selectedMedication)
+      .pipe(
+        switchMap((medication) => (medication ? this.realtime.watchMedication(medication.id) : EMPTY)),
+        takeUntilDestroyed(),
+      )
+      .subscribe((changes) => void this.applyLiveChanges(changes));
   }
 
   // apelata cand harta e gata, abia atunci exista obiectul map in care putem adauga straturi
@@ -265,6 +281,55 @@ export class PharmacyMap {
       await this.locateUser();
     }
     return this.origin() ?? BUCHAREST_CENTER;
+  }
+
+  // T22: actualizeaza bulinele schimbate direct in strat, fara sa reincarce harta
+  private async applyLiveChanges(changes: LiveStockChange[]): Promise<void> {
+    const layer = this.stockLayer;
+    const request = this.stockRequest();
+    if (!layer || !request || changes.length === 0) {
+      return;
+    }
+    // clasele afisate acum (filtrele + lipsa + fara date)
+    const shown = new Set<string>(request.freshness);
+
+    try {
+      const { features } = await layer.queryFeatures({
+        objectIds: changes.map((change) => change.pharmacy_id),
+        outFields: ['*'],
+        returnGeometry: true,
+      });
+      if (layer !== this.stockLayer) {
+        return; // intre timp s-a ales alt medicament sau alt filtru
+      }
+      const existing = new Map(features.map((feature) => [feature.attributes['id'] as number, feature]));
+
+      const updateFeatures = [];
+      const deleteFeatures = [];
+      let missing = false;
+      for (const change of changes) {
+        const feature = existing.get(change.pharmacy_id);
+        const visible = shown.has(change.freshness_class);
+        if (feature && visible) {
+          feature.attributes = { ...feature.attributes, ...stockAttributes(change) };
+          updateFeatures.push(feature);
+        } else if (feature) {
+          deleteFeatures.push(feature); // a trecut intr-o clasa ascunsa de filtre
+        } else if (visible) {
+          missing = true; // farmacia nu era in strat (era filtrata): nu avem coordonatele ei aici
+        }
+      }
+
+      if (updateFeatures.length || deleteFeatures.length) {
+        await layer.applyEdits({ updateFeatures, deleteFeatures });
+      }
+      if (missing) {
+        this.refreshTick.update((tick) => tick + 1); // caz rar: cerem din nou tot stratul
+      }
+      this.liveTick.update((tick) => tick + 1);
+    } catch (error) {
+      console.warn('Actualizarea live a hartii a esuat', error);
+    }
   }
 
   // inlocuieste stratul cu stocul; null = revenim la stratul cu toate farmaciile

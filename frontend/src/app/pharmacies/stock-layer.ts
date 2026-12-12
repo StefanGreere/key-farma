@@ -5,7 +5,7 @@ import UniqueValueRenderer from '@arcgis/core/renderers/UniqueValueRenderer.js';
 import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol.js';
 
 import { FRESHNESS, FreshnessClass } from '../stock/freshness';
-import { PharmacyFeatureCollection } from './pharmacy.models';
+import { PharmacyFeatureCollection, PharmacyStock } from './pharmacy.models';
 import { PopupHandlers, buildStockPopup } from './stock-popup';
 
 const PHARMACIST_OUTLINE = '#1a237e';
@@ -61,23 +61,36 @@ function stockRenderer(): UniqueValueRenderer {
     });
 }
 
+// campurile de stoc asa cum le asteapta stratul: tipul de marcaj, rangul, eticheta, 0/1 in loc de boolean
+// folosita la incarcarea stratului si la actualizarile live (T22)
+export function stockAttributes(stock: PharmacyStock) {
+    const marker: MarkerKind = stock.is_pharmacist_confirmed
+        ? (`${stock.freshness_class}-farmacist` as MarkerKind)
+        : stock.freshness_class;
+    return {
+        status: stock.status,
+        freshness_class: stock.freshness_class,
+        freshness_label: FRESHNESS[stock.freshness_class].label,
+        marker,
+        rank: RANK[marker],
+        confidence: stock.confidence,
+        is_pharmacist_confirmed: stock.is_pharmacist_confirmed ? 1 : 0,
+        last_report_at: stock.last_report_at,
+        report_count: stock.report_count,
+    };
+}
+
 // pregateste proprietatile pentru ArcGIS: tipul de marcaj, rangul si eticheta
 export function toLayerCollection(collection: PharmacyFeatureCollection) {
     return {
         type: 'FeatureCollection',
         features: collection.features.map((feature) => {
             const props = feature.properties;
-            const marker: MarkerKind = props.is_pharmacist_confirmed
-                ? (`${props.freshness_class}-farmacist` as MarkerKind)
-                : props.freshness_class;
             return {
                 ...feature,
                 properties: {
                     ...props,
-                    marker,
-                    rank: RANK[marker],
-                    freshness_label: FRESHNESS[props.freshness_class].label,
-                    is_pharmacist_confirmed: props.is_pharmacist_confirmed ? 1 : 0,
+                    ...stockAttributes(props),
                     is_nonstop: props.is_nonstop ? 1 : 0,
                 },
             };
