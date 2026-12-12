@@ -135,6 +135,7 @@ def get_pharmacy(pharmacy_id):
     pharmacy = db.session.get(Pharmacy, pharmacy_id)
     if pharmacy is None:
         return error("Farmacia nu a fost gasita", 404)
+
     return success(pharmacy.to_dict())
 
 

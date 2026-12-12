@@ -27,3 +27,7 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 300}
 
     CORS_ORIGINS = _split_list(os.environ.get("CORS_ORIGINS", "http://localhost:4200"))
+
+    # jobul de degradare al actualitatii (T19)
+    SCHEDULER_ENABLED = os.environ.get("SCHEDULER_ENABLED", "1") == "1"
+    FRESHNESS_JOB_MINUTES = int(os.environ.get("FRESHNESS_JOB_MINUTES", "15"))
