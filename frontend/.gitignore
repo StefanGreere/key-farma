@@ -44,3 +44,12 @@ __screenshots__/
 Thumbs.db
 
 /src/environments/environment.ts
+/src/environments/environment.prod.ts
+
+# Cypress (T23): conturile de test si rezultatele rularilor
+/cypress.env.json
+/cypress/screenshots
+/cypress/videos
+/cypress/downloads
+
+/.firebase

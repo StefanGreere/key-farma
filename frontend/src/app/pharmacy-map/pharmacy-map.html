@@ -9,7 +9,13 @@
 
   @if (selectedMedication(); as medication) {
   <section class="search-panel" aria-label="Filtre pentru stoc">
-    <p class="selection">Stoc pentru: <strong>{{ medicationLabel(medication) }}</strong></p>
+    <p class="selection">
+      Stoc pentru: <strong>{{ medicationLabel(medication) }}</strong>
+      <span class="live" [class.on]="live()"
+        [attr.title]="live() ? 'Harta se actualizeaza automat' : 'Fara conexiune live; harta se actualizeaza la reincarcare'">
+        {{ live() ? 'Live' : 'Offline' }}
+      </span>
+    </p>
     @if (stockError()) {
     <p class="stock-error">Starea stocului nu a putut fi incarcata. Harta arata toate farmaciile.</p>
     }
@@ -20,7 +26,7 @@
     <app-route-panel [state]="routeState()" (requested)="showFastestRoute()" (cleared)="clearRoute()" />
     <app-freshness-filter [(selected)]="freshnessFilter" />
     <app-nearest-list [medication]="medication" [freshness]="freshnessFilter()" [origin]="origin()"
-      [originLabel]="originLabel()" [refreshKey]="refreshTick()" (pharmacySelected)="onPharmacySelected($event)" />
+      [originLabel]="originLabel()" [refreshKey]="listRefreshKey()" (pharmacySelected)="onPharmacySelected($event)" />
   </section>
   }
 </div>

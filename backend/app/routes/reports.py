@@ -59,48 +59,45 @@ def _source_and_confidence(user, pharmacy_id):
     confidence = (PATIENT_WEIGHT * user.reputation).quantize(Decimal("0.01"))
     return "pacient", confidence
 
-@bp.post("")
-@require_role(*REPORTER_ROLES)
-def create_report():
-    body = _read_json_body()
-    if body is None:
-        return error("Corpul cererii trebuie sa fie un obiect JSON", 400)
+class ReportRejected(Exception):
+    """Raportul nu poate fi salvat acum (de exemplu, limita de 15 minute)."""
 
-    data, message = _validate_report(body)
-    if message:
-        return error(message, 400)
+    def __init__(self, message, status_code):
+        super().__init__(message)
+        self.message = message
+        self.status_code = status_code
 
-    if db.session.get(Pharmacy, data["pharmacy_id"]) is None:
-        return error("Farmacia nu a fost gasita", 404)
-    if db.session.get(Medication, data["medication_id"]) is None:
-        return error("Medicamentul nu a fost gasit", 404)
+def save_report(user, pharmacy_id, medication_id, status):
+    """Salveaza un raport cu toate regulile (T10, T17-T19) si il anunta clientilor.
 
-    user = g.current_user
+    Farmacia si medicamentul trebuie sa existe deja. Intoarce (raport, review) sau
+    arunca ReportRejected.
+    """
     params = {
         "user_id": user.id,
-        "pharmacy_id": data["pharmacy_id"],
-        "medication_id": data["medication_id"],
+        "pharmacy_id": pharmacy_id,
+        "medication_id": medication_id,
         "minutes": COOLDOWN_MINUTES,
     }
-    lock_key = f"stock_report:{user.id}:{data['pharmacy_id']}:{data['medication_id']}"
+    lock_key = f"stock_report:{user.id}:{pharmacy_id}:{medication_id}"
     db.session.execute(LOCK_SQL, {"key": lock_key})
 
     wait_minutes = db.session.scalar(COOLDOWN_SQL, params)
     if wait_minutes is not None:
         db.session.rollback()
         minutes = max(int(wait_minutes), 1)
-        return error(
+        raise ReportRejected(
             "Ai raportat deja acest medicament la aceasta farmacie. "
             f"Poti trimite un raport nou peste {minutes} min.",
             429,
         )
 
-    source, confidence = _source_and_confidence(user, data["pharmacy_id"])
+    source, confidence = _source_and_confidence(user, pharmacy_id)
     report = StockReport(
-        pharmacy_id=data["pharmacy_id"],
-        medication_id=data["medication_id"],
+        pharmacy_id=pharmacy_id,
+        medication_id=medication_id,
         user_id=user.id,
-        status=data["status"],
+        status=status,
         source=source,
         base_confidence=confidence,
     )
@@ -120,10 +117,35 @@ def create_report():
         db.session.rollback()
         current_app.logger.exception("stock_update nu a putut fi trimis")
 
-    data = report.to_dict()
+    return report, review
+
+@bp.post("")
+@require_role(*REPORTER_ROLES)
+def create_report():
+    body = _read_json_body()
+    if body is None:
+        return error("Corpul cererii trebuie sa fie un obiect JSON", 400)
+
+    data, message = _validate_report(body)
+    if message:
+        return error(message, 400)
+
+    if db.session.get(Pharmacy, data["pharmacy_id"]) is None:
+        return error("Farmacia nu a fost gasita", 404)
+    if db.session.get(Medication, data["medication_id"]) is None:
+        return error("Medicamentul nu a fost gasit", 404)
+
+    try:
+        report, review = save_report(
+            g.current_user, data["pharmacy_id"], data["medication_id"], data["status"]
+        )
+    except ReportRejected as rejected:
+        return error(rejected.message, rejected.status_code)
+
+    result = report.to_dict()
     if review is not None:
-        data["review"] = review
-    return success(data, 201)
+        result["review"] = review
+    return success(result, 201)
 
 @bp.get("")
 def list_reports():

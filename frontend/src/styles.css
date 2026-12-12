@@ -1,3 +1,7 @@
+/* stilurile componentelor Calcite si ArcGIS; in productie nu sunt incarcate automat */
+@import '@esri/calcite-components/main.css';
+@import '@arcgis/map-components/main.css';
+
 /* You can add global styles to this file, and also import other style files */
 html,
 body {

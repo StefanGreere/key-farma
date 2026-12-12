@@ -1,5 +1,105 @@
 <main class="panel">
-  <h1>Panoul farmacistului</h1>
-  <p>Aici vei putea actualiza stocul farmaciei tale (T21).</p>
-  <a routerLink="/">Inapoi la harta</a>
+  <header class="panel-header">
+    <div>
+      <h1>Panoul farmacistului</h1>
+      @if (pharmacy(); as pharmacy) {
+      <p class="pharmacy">{{ pharmacy.address ? pharmacy.name + ', ' + pharmacy.address : pharmacy.name }}</p>
+      }
+    </div>
+    <a routerLink="/">Inapoi la harta</a>
+  </header>
+
+  @switch (loadState()) {
+  @case ('loading') {
+  <p class="info">Se incarca stocul farmaciei...</p>
+  }
+  @case ('error') {
+  <p class="error" role="alert">{{ loadError() }}</p>
+  }
+  @case ('ready') {
+  <section class="add" aria-label="Adauga un medicament">
+    <p>Adauga un medicament care nu apare in tabel:</p>
+    <app-medication-search (medicationSelected)="addMedication($event)" />
+    @if (notice()) {
+    <p class="info">{{ notice() }}</p>
+    }
+  </section>
+
+  @if (rows().length === 0) {
+  <p class="info">Nu exista rapoarte recente la farmacia ta. Adauga un medicament din cautare.</p>
+  } @else {
+  <table class="stock-table">
+    <thead>
+      <tr>
+        <th scope="col">Medicament</th>
+        <th scope="col">Starea pe harta</th>
+        <th scope="col">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.medication.id) {
+      <tr [class.changed]="isChanged(row)" [attr.data-medication-id]="row.medication.id">
+        <td>
+          <strong>{{ medicationLabel(row.medication) }}</strong>
+          @if (row.medication.rx_required) {
+          <span class="rx">cu reteta</span>
+          }
+        </td>
+        <td>
+          @if (row.stock; as stock) {
+          <span class="state">
+            <span class="dot" [style.background]="freshness[stock.freshness_class].color"></span>
+            {{ freshness[stock.freshness_class].label }}
+          </span>
+          @if (stock.last_report_at) {
+          <small>
+            {{ formatTimeAgo(stock.last_report_at) }},
+            {{ stock.is_pharmacist_confirmed ? 'confirmat de farmacist' : 'raportat de pacienti' }}
+          </small>
+          }
+          } @else {
+          <span class="state new">Nou, nesalvat</span>
+          }
+        </td>
+        <td>
+          <div class="toggle" role="group" [attr.aria-label]="'Status pentru ' + row.medication.name">
+            <button type="button" data-status="in_stoc" [class.active]="statusOf(row) === 'in_stoc'"
+              [attr.aria-pressed]="statusOf(row) === 'in_stoc'" (click)="choose(row, 'in_stoc')">In stoc</button>
+            <button type="button" data-status="lipsa" [class.active]="statusOf(row) === 'lipsa'"
+              [attr.aria-pressed]="statusOf(row) === 'lipsa'" (click)="choose(row, 'lipsa')">Lipsa</button>
+          </div>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  }
+
+  <footer class="actions">
+    <button type="button" class="save" [disabled]="pending().length === 0 || saving()" (click)="save()">
+      {{ saving() ? 'Se salveaza...' : 'Salveaza modificarile (' + pending().length + ')' }}
+    </button>
+    <button type="button" class="discard" [disabled]="pending().length === 0 || saving()" (click)="discard()">
+      Renunta
+    </button>
+  </footer>
+
+  @if (saveError()) {
+  <p class="error" role="alert">{{ saveError() }}</p>
+  }
+  @if (saveResult(); as result) {
+  <div class="result" role="status">
+    <p>Salvate: {{ result.saved }}. Fiecare rand salvat apare pe harta ca si confirmare oficiala.</p>
+    @if (result.skipped.length) {
+    <p>Nesalvate:</p>
+    <ul>
+      @for (message of result.skipped; track message) {
+      <li>{{ message }}</li>
+      }
+    </ul>
+    }
+  </div>
+  }
+  }
+  }
 </main>

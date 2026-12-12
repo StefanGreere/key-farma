@@ -68,6 +68,31 @@ arcgis-map {
   font-size: 0.85rem;
 }
 
+.live {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: #78909c;
+}
+
+.live::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b0bec5;
+}
+
+.live.on {
+  color: #2e7d32;
+}
+
+.live.on::before {
+  background: #43a047;
+}
+
 .stock-error {
   margin: 0 0 8px;
   color: #c62828;
