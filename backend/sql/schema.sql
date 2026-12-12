@@ -29,6 +29,10 @@ create table medications (
     rx_required boolean not null default false
 );
 
+-- un medicament apare o singura data pentru aceeasi forma si concentratie
+create unique index uq_medications_name_form_strength
+    on medications (lower(name), coalesce(form, ''), coalesce(strength, ''));
+
 -- conturile (pacient, farmacist, admin)
 create table users (
     id            uuid primary key default gen_random_uuid(),

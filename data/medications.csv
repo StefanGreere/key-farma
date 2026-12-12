@@ -1,0 +1,147 @@
+name,dci,form,strength,rx_required
+Paracetamol,paracetamol,comprimate,500 mg,nu
+Panadol,paracetamol,comprimate filmate,500 mg,nu
+Panadol Extra,paracetamol + cafeina,comprimate filmate,500 mg/65 mg,nu
+Efferalgan,paracetamol,comprimate efervescente,500 mg,nu
+Efferalgan,paracetamol,supozitoare,150 mg,nu
+Calpol,paracetamol,suspensie orala,120 mg/5 ml,nu
+Nurofen,ibuprofen,comprimate filmate,200 mg,nu
+Nurofen Forte,ibuprofen,comprimate filmate,400 mg,nu
+Nurofen pentru copii,ibuprofen,suspensie orala,100 mg/5 ml,nu
+Ibuprofen,ibuprofen,comprimate filmate,400 mg,nu
+Ibalgin,ibuprofen,comprimate filmate,400 mg,nu
+Paduden,ibuprofen,comprimate filmate,200 mg,nu
+Modafen,ibuprofen + pseudoefedrina,comprimate filmate,200 mg/30 mg,nu
+Aspirin,acid acetilsalicilic,comprimate,500 mg,nu
+Aspenter,acid acetilsalicilic,comprimate gastrorezistente,75 mg,nu
+Algocalmin,metamizol sodic,comprimate,500 mg,nu
+Algocalmin,metamizol sodic,solutie injectabila,1 g/2 ml,da
+No-Spa,drotaverina,comprimate,40 mg,nu
+Scobutil,butilscopolamina,comprimate filmate,10 mg,nu
+Coldrex,paracetamol + fenilefrina + cafeina,comprimate,,nu
+Theraflu,paracetamol + fenilefrina + feniramina,plicuri,,nu
+Fervex,paracetamol + feniramina + acid ascorbic,plicuri,,nu
+Parasinus,paracetamol + pseudoefedrina + clorfenamina,comprimate,,nu
+Fastum,ketoprofen,gel,2.5%,nu
+Ketonal,ketoprofen,capsule,50 mg,da
+Voltaren Emulgel,diclofenac,gel,1.16%,nu
+Diclofenac,diclofenac sodic,comprimate gastrorezistente,50 mg,da
+Cataflam,diclofenac potasic,comprimate,50 mg,da
+Nimesil,nimesulida,granule pentru suspensie orala,100 mg,da
+Arcoxia,etoricoxib,comprimate filmate,90 mg,da
+Celebrex,celecoxib,capsule,200 mg,da
+Tramadol,tramadol,capsule,50 mg,da
+Augmentin,amoxicilina + acid clavulanic,comprimate filmate,875 mg/125 mg,da
+Augmentin,amoxicilina + acid clavulanic,pulbere pentru suspensie orala,400 mg/57 mg/5 ml,da
+Amoxicilina,amoxicilina,capsule,500 mg,da
+Ospamox,amoxicilina,comprimate filmate,1000 mg,da
+Klacid,claritromicina,comprimate filmate,500 mg,da
+Sumamed,azitromicina,comprimate filmate,500 mg,da
+Azitrox,azitromicina,capsule,250 mg,da
+Ciprinol,ciprofloxacina,comprimate filmate,500 mg,da
+Tavanic,levofloxacina,comprimate filmate,500 mg,da
+Zinnat,cefuroxima,comprimate filmate,500 mg,da
+Biseptol,sulfametoxazol + trimetoprim,comprimate,400 mg/80 mg,da
+Metronidazol,metronidazol,comprimate,250 mg,da
+Doxiciclina,doxiciclina,capsule,100 mg,da
+Monural,fosfomicina,granule pentru solutie orala,3 g,da
+Aciclovir,aciclovir,crema,5%,nu
+Aciclovir,aciclovir,comprimate,400 mg,da
+Tamiflu,oseltamivir,capsule,75 mg,da
+Fluconazol,fluconazol,capsule,150 mg,da
+Canesten,clotrimazol,crema,1%,nu
+Lamisil,terbinafina,crema,1%,nu
+Nizoral,ketoconazol,sampon,2%,nu
+Omeprazol,omeprazol,capsule gastrorezistente,20 mg,da
+Controloc,pantoprazol,comprimate gastrorezistente,40 mg,da
+Nexium,esomeprazol,comprimate gastrorezistente,40 mg,da
+Quamatel,famotidina,comprimate filmate,20 mg,nu
+Rennie,carbonat de calciu + carbonat de magneziu,comprimate masticabile,,nu
+Maalox,hidroxid de aluminiu + hidroxid de magneziu,suspensie orala,,nu
+Gaviscon,alginat de sodiu + bicarbonat de sodiu + carbonat de calciu,suspensie orala,,nu
+Smecta,diosmectita,plicuri,3 g,nu
+Imodium,loperamida,capsule,2 mg,nu
+Ercefuryl,nifuroxazida,capsule,200 mg,nu
+Enterol,Saccharomyces boulardii,capsule,250 mg,nu
+Espumisan,simeticona,capsule,40 mg,nu
+Dulcolax,bisacodil,comprimate gastrorezistente,5 mg,nu
+Duphalac,lactuloza,solutie orala,667 mg/ml,nu
+Motilium,domperidona,comprimate filmate,10 mg,da
+Metoclopramid,metoclopramida,comprimate,10 mg,da
+Creon,pancreatina,capsule gastrorezistente,25000 UI,da
+Claritine,loratadina,comprimate,10 mg,nu
+Aerius,desloratadina,comprimate filmate,5 mg,nu
+Zyrtec,cetirizina,comprimate filmate,10 mg,nu
+Xyzal,levocetirizina,comprimate filmate,5 mg,nu
+Telfast,fexofenadina,comprimate filmate,120 mg,nu
+Fenistil,dimetinden,gel,0.1%,nu
+Nasonex,mometazona,spray nazal,50 mcg/doza,da
+Avamys,fluticazona furoat,spray nazal,27.5 mcg/doza,da
+Olynth,xilometazolina,spray nazal,0.1%,nu
+Otrivin,xilometazolina,spray nazal,0.1%,nu
+Afrin,oximetazolina,spray nazal,0.05%,nu
+ACC,acetilcisteina,comprimate efervescente,600 mg,nu
+ACC,acetilcisteina,pulbere pentru solutie orala,200 mg,nu
+Ambroxol,ambroxol,sirop,15 mg/5 ml,nu
+Mucosolvan,ambroxol,comprimate,30 mg,nu
+Bromhexin,bromhexina,comprimate,8 mg,nu
+Sinecod,butamirat,sirop,1.5 mg/ml,nu
+Strepsils,amilmetacrezol + alcool diclorobenzilic,comprimate de supt,,nu
+Tantum Verde,benzidamina,spray bucal,0.15%,nu
+Faringosept,ambazona,comprimate de supt,10 mg,nu
+Ventolin,salbutamol,suspensie de inhalat presurizata,100 mcg/doza,da
+Symbicort,budesonida + formoterol,pulbere de inhalat,160 mcg/4.5 mcg,da
+Singulair,montelukast,comprimate filmate,10 mg,da
+Concor,bisoprolol,comprimate filmate,5 mg,da
+Betaloc ZOK,metoprolol,comprimate cu eliberare prelungita,50 mg,da
+Prestarium,perindopril,comprimate filmate,5 mg,da
+Enalapril,enalapril,comprimate,10 mg,da
+Tritace,ramipril,comprimate,5 mg,da
+Amlodipina,amlodipina,comprimate,5 mg,da
+Diovan,valsartan,comprimate filmate,80 mg,da
+Micardis,telmisartan,comprimate,80 mg,da
+Tertensif,indapamida,comprimate cu eliberare prelungita,1.5 mg,da
+Furosemid,furosemid,comprimate,40 mg,da
+Verospiron,spironolactona,comprimate,25 mg,da
+Sortis,atorvastatina,comprimate filmate,20 mg,da
+Crestor,rosuvastatina,comprimate filmate,10 mg,da
+Plavix,clopidogrel,comprimate filmate,75 mg,da
+Xarelto,rivaroxaban,comprimate filmate,20 mg,da
+Eliquis,apixaban,comprimate filmate,5 mg,da
+Sintrom,acenocumarol,comprimate,4 mg,da
+Nitromint,nitroglicerina,spray sublingual,0.4 mg/doza,da
+Detralex,diosmina + hesperidina,comprimate filmate,500 mg,nu
+Aspacardin,aspartat de potasiu + aspartat de magneziu,comprimate,,nu
+Lioton,heparina sodica,gel,1000 UI/g,nu
+Siofor,metformina,comprimate filmate,850 mg,da
+Glucophage,metformina,comprimate filmate,1000 mg,da
+Diamicron MR,gliclazida,comprimate cu eliberare modificata,60 mg,da
+Januvia,sitagliptina,comprimate filmate,100 mg,da
+Euthyrox,levotiroxina,comprimate,50 mcg,da
+Euthyrox,levotiroxina,comprimate,100 mcg,da
+Medrol,metilprednisolon,comprimate,16 mg,da
+Prednison,prednison,comprimate,5 mg,da
+Xanax,alprazolam,comprimate,0.5 mg,da
+Diazepam,diazepam,comprimate,10 mg,da
+Zoloft,sertralina,comprimate filmate,50 mg,da
+Cipralex,escitalopram,comprimate filmate,10 mg,da
+Trittico,trazodona,comprimate cu eliberare prelungita,150 mg,da
+Lyrica,pregabalin,capsule,75 mg,da
+Neurontin,gabapentin,capsule,300 mg,da
+Imigran,sumatriptan,comprimate filmate,50 mg,da
+Betaserc,betahistina,comprimate,24 mg,da
+Viagra,sildenafil,comprimate filmate,50 mg,da
+Magne B6,magneziu + vitamina B6,comprimate filmate,,nu
+Vitamina C,acid ascorbic,comprimate efervescente,1000 mg,nu
+Vigantol,colecalciferol,picaturi orale,20000 UI/ml,nu
+Sorbifer Durules,sulfat feros + acid ascorbic,comprimate cu eliberare prelungita,100 mg,nu
+Acid folic,acid folic,comprimate,5 mg,da
+Tobrex,tobramicina,picaturi oftalmice,0.3%,da
+Tobradex,tobramicina + dexametazona,picaturi oftalmice,,da
+Opatanol,olopatadina,picaturi oftalmice,1 mg/ml,da
+Bepanthen,dexpantenol,unguent,5%,nu
+Locoid,hidrocortizon butirat,crema,0.1%,da
+Advantan,metilprednisolon aceponat,crema,0.1%,da
+Fucidin,acid fusidic,crema,2%,da
+Betadine,povidona iodata,solutie cutanata,10%,nu
+Sudocrem,oxid de zinc,crema,15.25%,nu

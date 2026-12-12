@@ -120,3 +120,26 @@ class StockReport(db.Model):
             "created_at": self.created_at.isoformat(),
             "is_flagged": self.is_flagged,
         }
+
+class StockCurrent(db.Model):
+    # view-ul v_stock_current (backend/sql/views.sql); doar pentru citire
+    __tablename__ = "v_stock_current"
+
+    pharmacy_id: Mapped[int] = mapped_column(primary_key=True)
+    medication_id: Mapped[int] = mapped_column(primary_key=True)
+    status: Mapped[str] = mapped_column(stock_status)
+    freshness_class: Mapped[str] = mapped_column(String(20))
+    confidence: Mapped[Decimal] = mapped_column(Numeric(3, 2))
+    is_pharmacist_confirmed: Mapped[bool]
+    last_report_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    report_count: Mapped[int] = mapped_column(BigInteger)
+
+    def to_dict(self):
+        return {
+            "status": self.status,
+            "freshness_class": self.freshness_class,
+            "confidence": float(self.confidence),
+            "is_pharmacist_confirmed": self.is_pharmacist_confirmed,
+            "last_report_at": self.last_report_at.isoformat(),
+            "report_count": self.report_count,
+        }
