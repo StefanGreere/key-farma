@@ -28,6 +28,8 @@ export class NearestList {
     readonly freshness = input.required<InStockFreshness[]>();
     readonly origin = input.required<GeoPoint | null>();
     readonly originLabel = input('centrul Bucurestiului');
+    // creste dupa fiecare raport nou, ca lista sa fie ceruta din nou
+    readonly refreshKey = input(0);
     readonly pharmacySelected = output<NearestPharmacy>();
 
     protected readonly freshnessInfo = FRESHNESS;
@@ -36,6 +38,7 @@ export class NearestList {
     // cererea curenta; null cat timp nu stim de unde masuram distanta
     private readonly request = computed(() => {
         const origin = this.origin();
+        this.refreshKey();
         return origin
             ? { medicationId: this.medication().id, freshness: this.freshness(), origin }
             : null;

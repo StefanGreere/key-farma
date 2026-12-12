@@ -1,0 +1,25 @@
+<section class="report" aria-labelledby="report-title">
+  <h2 id="report-title">Raporteaza stocul</h2>
+  <p class="target">
+    <strong>{{ medicationLabel(medication()) }}</strong> la <strong>{{ pharmacy().name }}</strong>
+  </p>
+
+  @if (!auth.isLoggedIn()) {
+  <p class="info">Trebuie sa fii autentificat ca sa raportezi stocul.</p>
+  <a routerLink="/login" [queryParams]="{ returnUrl: '/' }">Autentificare</a>
+  } @else if (done(); as report) {
+  <p class="success" role="status">
+    Multumim! Raportul a fost salvat{{ report.source === 'farmacist' ? ' ca si confirmare oficiala de farmacist' : '' }}.
+  </p>
+  <button type="button" class="link" (click)="closed.emit()">Inchide</button>
+  } @else {
+  <div class="actions">
+    <button type="button" class="in-stock" [disabled]="sending()" (click)="submit('in_stoc')">Este in stoc</button>
+    <button type="button" class="out-of-stock" [disabled]="sending()" (click)="submit('lipsa')">Nu este in stoc</button>
+  </div>
+  @if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+  }
+  <button type="button" class="link" (click)="closed.emit()">Renunta</button>
+  }
+</section>

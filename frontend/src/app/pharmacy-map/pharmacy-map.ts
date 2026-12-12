@@ -29,6 +29,9 @@ import { getCurrentPosition } from '../shared/geolocation';
 import { IN_STOCK_FRESHNESS, InStockFreshness } from '../stock/freshness';
 import { FreshnessFilter } from '../stock/freshness-filter/freshness-filter';
 
+import { ReportTarget } from '../pharmacies/stock-popup';
+import { StockReportForm } from '../stock/stock-report-form/stock-report-form';
+
 // acelasi centru ca atributul center din pharmacy-map.html
 const BUCHAREST_CENTER: GeoPoint = { lat: 44.4268, lon: 26.1025 };
 
@@ -37,7 +40,7 @@ const BUCHAREST_CENTER: GeoPoint = { lat: 44.4268, lon: 26.1025 };
   templateUrl: './pharmacy-map.html',
   styleUrl: './pharmacy-map.css',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [RouterLink, MedicationSearch, FreshnessFilter, NearestList],
+  imports: [RouterLink, MedicationSearch, FreshnessFilter, NearestList, StockReportForm],
 })
 export class PharmacyMap {
   protected readonly auth = inject(AuthService);
@@ -55,12 +58,17 @@ export class PharmacyMap {
   protected readonly originLabel = signal('centrul Bucurestiului');
 
   protected readonly stockError = signal(false);
+  // farmacia pentru care e deschis formularul de raportare
+  protected readonly reportTarget = signal<ReportTarget | null>(null);
+  // creste dupa fiecare raport, ca harta si lista sa fie cerute din nou
+  protected readonly refreshTick = signal(0);
   private mapElement: HTMLArcgisMapElement | null = null;
   private stockLayer: GeoJSONLayer | null = null;
 
   // ce stoc afisam: medicamentul ales si clasele cerute (filtrele + lipsa + fara date)
   private readonly stockRequest = computed(() => {
     const medication = this.selectedMedication();
+    this.refreshTick();
     return medication
       ? { medicationId: medication.id, freshness: [...this.freshnessFilter(), 'lipsa', 'necunoscut'] as const }
       : null;
@@ -120,6 +128,7 @@ export class PharmacyMap {
 
   protected onMedicationSelected(medication: Medication | null): void {
     this.selectedMedication.set(medication);
+    this.reportTarget.set(null);
     if (medication && !this.origin()) {
       void this.locateUser();
     }
@@ -145,6 +154,12 @@ export class PharmacyMap {
     }
   }
 
+  // raport salvat: inchidem popup-ul vechi si cerem din nou harta si lista
+  protected onStockReported(): void {
+    void this.mapElement?.closePopup();
+    this.refreshTick.update((tick) => tick + 1);
+  }
+
   // inlocuieste stratul cu stocul; null = revenim la stratul cu toate farmaciile
   private showStock(result: PharmacyFeatureCollection | 'error' | null): void {
     const map = this.mapElement?.map;
@@ -156,7 +171,7 @@ export class PharmacyMap {
     this.stockError.set(result === 'error');
 
     if (result && result !== 'error') {
-      this.stockLayer = createStockLayer(result);
+      this.stockLayer = createStockLayer(result, (target) => this.reportTarget.set(target));
       map?.add(this.stockLayer);
     }
     this.pharmaciesLayer.visible = this.stockLayer === null;

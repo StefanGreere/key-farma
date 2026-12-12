@@ -6,6 +6,10 @@ import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol.js';
 import { FRESHNESS, FreshnessClass } from '../stock/freshness';
 import { PharmacyFeatureCollection } from './pharmacy.models';
 
+import CustomContent from '@arcgis/core/popup/content/CustomContent.js';
+
+import { ReportTarget, buildStockPopup } from './stock-popup';
+
 const PHARMACIST_OUTLINE = '#1a237e';
 
 // tipul de marcaj: clasa de actualitate, cu varianta "-farmacist" pentru confirmarile oficiale
@@ -83,7 +87,10 @@ export function toLayerCollection(collection: PharmacyFeatureCollection) {
     };
 }
 
-export function createStockLayer(collection: PharmacyFeatureCollection): GeoJSONLayer {
+export function createStockLayer(
+    collection: PharmacyFeatureCollection,
+    onReport: (target: ReportTarget) => void,
+): GeoJSONLayer {
     const blob = new Blob([JSON.stringify(toLayerCollection(collection))], {
         type: 'application/geo+json',
     });
@@ -117,7 +124,13 @@ export function createStockLayer(collection: PharmacyFeatureCollection): GeoJSON
         orderBy: [{ field: 'rank', order: 'ascending' }],
         popupTemplate: new PopupTemplate({
             title: '{name}',
-            content: '{address}<br>Program: {opening_hours}<br>Stoc: {freshness_label}',
+            outFields: ['*'],
+            content: [
+                new CustomContent({
+                    outFields: ['*'],
+                    creator: (event) => buildStockPopup(event?.graphic?.attributes ?? {}, onReport),
+                }),
+            ],
         }),
     });
 

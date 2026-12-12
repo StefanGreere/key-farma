@@ -1,27 +1,28 @@
 <arcgis-map [basemap]="basemap" center="26.1025,44.4268" zoom="12" (arcgisViewReadyChange)="onViewReady($event)">
-  <div class="map-controls">
-    <app-medication-search (medicationSelected)="onMedicationSelected($event)" />
-
-    @if (selectedMedication(); as medication) {
-    <section class="search-panel" aria-label="Filtre pentru stoc">
-      <p class="selection">Stoc pentru: <strong>{{ medicationLabel(medication) }}</strong></p>
-      @if (stockError()) {
-        <p class="stock-error">Starea stocului nu a putut fi incarcata. Harta arata toate farmaciile.</p>
-      }
-      <app-freshness-filter [(selected)]="freshnessFilter" />
-      <app-nearest-list
-        [medication]="medication"
-        [freshness]="freshnessFilter()"
-        [origin]="origin()"
-        [originLabel]="originLabel()"
-        (pharmacySelected)="onPharmacySelected($event)"
-      />
-    </section>
-    }
-  </div>  <arcgis-zoom slot="top-left"></arcgis-zoom>
+  <arcgis-zoom slot="top-left"></arcgis-zoom>
   <arcgis-locate slot="top-left"></arcgis-locate>
   <arcgis-legend slot="bottom-right"></arcgis-legend>
 </arcgis-map>
+
+<div class="map-controls">
+  <app-medication-search (medicationSelected)="onMedicationSelected($event)" />
+
+  @if (selectedMedication(); as medication) {
+  <section class="search-panel" aria-label="Filtre pentru stoc">
+    <p class="selection">Stoc pentru: <strong>{{ medicationLabel(medication) }}</strong></p>
+    @if (stockError()) {
+    <p class="stock-error">Starea stocului nu a putut fi incarcata. Harta arata toate farmaciile.</p>
+    }
+    @if (reportTarget(); as target) {
+    <app-stock-report-form [pharmacy]="target" [medication]="medication" (reported)="onStockReported()"
+      (closed)="reportTarget.set(null)" />
+    }
+    <app-freshness-filter [(selected)]="freshnessFilter" />
+    <app-nearest-list [medication]="medication" [freshness]="freshnessFilter()" [origin]="origin()"
+      [originLabel]="originLabel()" [refreshKey]="refreshTick()" (pharmacySelected)="onPharmacySelected($event)" />
+  </section>
+  }
+</div>
 
 <nav class="user-menu">
   @if (auth.user(); as user) {
