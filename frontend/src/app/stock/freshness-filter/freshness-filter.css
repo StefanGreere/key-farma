@@ -1,0 +1,63 @@
+:host {
+  display: block;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+legend {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 0;
+  color: #546e7a;
+  font-size: 0.8rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid #b0bec5;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #546e7a;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.chip.active {
+  border-color: #00796b;
+  background: #e0f2f1;
+  color: #263238;
+}
+
+.chip:disabled {
+  cursor: not-allowed;
+}
+
+.chip:focus-visible {
+  outline: 2px solid #00796b;
+  outline-offset: 1px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.chip:not(.active) .dot {
+  opacity: 0.35;
+}
+
+.hint {
+  color: #78909c;
+  font-size: 0.7rem;
+}

@@ -1,0 +1,40 @@
+<section class="nearest" aria-live="polite">
+  <h2>Cele mai apropiate farmacii cu stoc</h2>
+  <p class="origin">Distante masurate de la {{ originLabel() }}</p>
+
+  @switch (state().status) {
+  @case ('locating') {
+  <p class="info">Se determina locatia...</p>
+  }
+  @case ('loading') {
+  <p class="info">Se cauta farmaciile...</p>
+  }
+  @case ('error') {
+  <p class="info error">Lista nu a putut fi incarcata. Verifica daca serverul ruleaza.</p>
+  }
+  @default {
+  <ol class="items">
+    @for (pharmacy of state().items; track pharmacy.id) {
+    <li>
+      <button type="button" class="item" (click)="pharmacySelected.emit(pharmacy)">
+        <span class="dot" [style.background]="freshnessInfo[pharmacy.freshness_class].color"></span>
+        <span class="body">
+          <span class="name">{{ pharmacy.name }}</span>
+          <span class="address">{{ pharmacy.address || 'Adresa necunoscuta' }}</span>
+          <span class="meta">
+            {{ freshnessInfo[pharmacy.freshness_class].label }}
+            @if (pharmacy.is_pharmacist_confirmed) {
+            <span class="pharmacist">confirmat de farmacist</span>
+            }
+          </span>
+        </span>
+        <span class="distance">{{ formatDistance(pharmacy.distance_km) }}</span>
+      </button>
+    </li>
+    } @empty {
+    <li class="info">Nicio farmacie cu stoc pentru filtrele alese. Incearca sa activezi si filtrul Incert.</li>
+    }
+  </ol>
+  }
+  }
+</section>

@@ -1,0 +1,57 @@
+<div class="search">
+  <label class="visually-hidden" for="medication-search-input">Cauta medicament</label>
+  <input
+    #input
+    id="medication-search-input"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    placeholder="Cauta un medicament (ex. paracetamol)"
+    [value]="text()"
+    [attr.aria-expanded]="showList()"
+    [attr.aria-controls]="listId"
+    [attr.aria-activedescendant]="showList() && activeIndex() >= 0 ? optionId(activeIndex()) : null"
+    (input)="onInput(input.value)"
+    (keydown)="onKeydown($event)"
+    (focus)="onFocus()"
+    (blur)="open.set(false)"
+  />
+  @if (text()) {
+  <button type="button" class="clear" aria-label="Sterge cautarea" (click)="clear()">×</button>
+  }
+
+  @if (showList()) {
+  <div class="dropdown">
+    @if (status() === 'loading') {
+    <p class="info">Se cauta...</p>
+    } @else if (status() === 'error') {
+    <p class="info error">Cautarea nu a reusit. Verifica daca serverul ruleaza.</p>
+    } @else if (results().length === 0) {
+    <p class="info">Niciun medicament gasit. Verifica scrierea sau cauta dupa substanta activa.</p>
+    } @else {
+    <ul class="results" role="listbox" [id]="listId">
+      @for (medication of results(); track medication.id; let i = $index) {
+      <li
+        role="option"
+        [id]="optionId(i)"
+        [class.active]="i === activeIndex()"
+        [attr.aria-selected]="i === activeIndex()"
+        (mousedown)="$event.preventDefault()"
+        (click)="choose(medication)"
+        (mouseenter)="activeIndex.set(i)"
+      >
+        <span class="name">{{ label(medication) }}</span>
+        <span class="meta">
+          {{ medication.dci }}
+          @if (medication.rx_required) {
+          <span class="rx">cu reteta</span>
+          }
+        </span>
+      </li>
+      }
+    </ul>
+    }
+  </div>
+  }
+</div>

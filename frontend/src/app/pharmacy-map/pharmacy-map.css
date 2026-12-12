@@ -40,3 +40,36 @@ arcgis-map {
   color: #00796b;
   cursor: pointer;
 }
+
+.map-controls {
+  position: absolute;
+  top: 12px;
+  left: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 360px;
+  max-width: calc(100% - 80px);
+  font-family: system-ui, sans-serif;
+}
+
+.search-panel {
+  padding: 10px 12px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+
+.selection {
+  margin: 0 0 8px;
+  color: #263238;
+  font-size: 0.85rem;
+}
+
+.stock-error {
+  margin: 0 0 8px;
+  color: #c62828;
+  font-size: 0.8rem;
+}
