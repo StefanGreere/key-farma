@@ -6,12 +6,12 @@ from sqlalchemy import and_, func, select
 from ..extensions import db
 from ..models import Medication, Pharmacy, StockCurrent
 from ..responses import error, success
+from ..stock import UNKNOWN_CLASS, stock_properties
 
 bp = Blueprint("pharmacies", __name__, url_prefix="/api/pharmacies")
 
 FRESHNESS_CLASSES = ("confirmat", "recent", "incert", "lipsa", "necunoscut")
 IN_STOCK_CLASSES = ("confirmat", "recent", "incert")
-UNKNOWN_CLASS = "necunoscut"
 EARTH_RADIUS_KM = 6371.0
 DEFAULT_NEAREST = 3
 MAX_NEAREST = 20
@@ -40,20 +40,8 @@ def _parse_coordinate(name, limit):
         return None, error(f"{name} trebuie sa fie un numar intre -{limit} si {limit}", 400)
     return value, None
 
-def _stock_properties(stock):
-    if stock is None:
-        return {
-            "status": None,
-            "freshness_class": UNKNOWN_CLASS,
-            "confidence": None,
-            "is_pharmacist_confirmed": False,
-            "last_report_at": None,
-            "report_count": 0,
-        }
-    return stock.to_dict()
-
 def _feature(pharmacy, stock):
-    properties = {**pharmacy.to_dict(), **_stock_properties(stock)}
+    properties = {**pharmacy.to_dict(), **stock_properties(stock)}
     del properties["lat"], properties["lon"]
     return {
         "type": "Feature",

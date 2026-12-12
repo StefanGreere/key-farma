@@ -88,6 +88,7 @@ class User(db.Model):
             "full_name": self.full_name,
             "role": self.role,
             "pharmacy_id": self.pharmacy_id,
+            "reputation": float(self.reputation),
         }
 
 class StockReport(db.Model):

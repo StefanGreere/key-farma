@@ -1,10 +1,13 @@
 from decimal import Decimal
 
-from flask import Blueprint, g, request
+from flask import Blueprint, current_app, g, request
 from sqlalchemy import text
 
 from ..extensions import db
+from ..freshness_job import remember_current_state
 from ..models import Medication, Pharmacy, StockReport
+from ..realtime import emit_stock_update
+from ..reputation import review_reports
 from ..responses import error, not_implemented, success
 from ..security import require_role
 
@@ -102,8 +105,25 @@ def create_report():
         base_confidence=confidence,
     )
     db.session.add(report)
+
+    # flush: raportul primeste id, dar tranzactia ramane deschisa
+    db.session.flush()
+    review = review_reports(report) if source == "farmacist" else None
+    # noua clasa ajunge la clienti prin stock_update, jobul T19 nu o mai anunta o data
+    remember_current_state(report.pharmacy_id, report.medication_id)
     db.session.commit()
-    return success(report.to_dict(), 201)
+
+    # raportul e salvat; o problema la trimiterea live nu trebuie sa-l anuleze
+    try:
+        emit_stock_update(report)
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception("stock_update nu a putut fi trimis")
+
+    data = report.to_dict()
+    if review is not None:
+        data["review"] = review
+    return success(data, 201)
 
 @bp.get("")
 def list_reports():

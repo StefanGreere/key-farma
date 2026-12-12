@@ -4,9 +4,11 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from . import models
+from . import realtime  # noqa: F401  (inregistreaza evenimentele Socket.IO)
 from .config import Config
 from .errors import register_error_handlers
-from .extensions import db
+from .extensions import db, socketio
+from .freshness_job import init_freshness_job
 from .responses import error, success
 from .routes import register_blueprints
 
@@ -20,8 +22,10 @@ def create_app(config_class=Config):
 
     db.init_app(app)
     CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
+    socketio.init_app(app, cors_allowed_origins=app.config["CORS_ORIGINS"])
     register_blueprints(app)
     register_error_handlers(app)
+    init_freshness_job(app)
 
     @app.get("/api/health")
     def health():

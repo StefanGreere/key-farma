@@ -63,4 +63,14 @@ create table stock_reports (
 create index idx_stock_reports_lookup
     on stock_reports (medication_id, pharmacy_id, created_at desc);
 
+-- ultima clasa de actualitate trimisa clientilor, pentru fiecare pereche (T19)
+-- jobul de degradare o compara cu v_stock_current ca sa emita doar schimbarile
+create table freshness_snapshot (
+    pharmacy_id     integer not null references pharmacies(id) on delete cascade,
+    medication_id   integer not null references medications(id) on delete cascade,
+    freshness_class varchar(20) not null,
+    updated_at      timestamptz not null default now(),
+    primary key (pharmacy_id, medication_id)
+);
+
 commit;
