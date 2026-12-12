@@ -67,3 +67,9 @@ arcgis-map {
   color: #263238;
   font-size: 0.85rem;
 }
+
+.stock-error {
+  margin: 0 0 8px;
+  color: #c62828;
+  font-size: 0.8rem;
+}

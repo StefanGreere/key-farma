@@ -37,3 +37,16 @@ export interface NearestPharmacy extends Pharmacy, PharmacyStock {
 export function formatDistance(km: number): string {
     return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
 }
+
+// GeoJSON-ul de la GET /api/pharmacies: lat/lon sunt in geometry, nu in properties
+export interface PharmacyFeature {
+    type: 'Feature';
+    id: number;
+    geometry: { type: 'Point'; coordinates: [number, number] };
+    properties: Omit<Pharmacy, 'lat' | 'lon'> & PharmacyStock;
+}
+
+export interface PharmacyFeatureCollection {
+    type: 'FeatureCollection';
+    features: PharmacyFeature[];
+}
