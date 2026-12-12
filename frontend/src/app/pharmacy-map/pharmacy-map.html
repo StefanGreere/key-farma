@@ -17,6 +17,7 @@
     <app-stock-report-form [pharmacy]="target" [medication]="medication" (reported)="onStockReported()"
       (closed)="reportTarget.set(null)" />
     }
+    <app-route-panel [state]="routeState()" (requested)="showFastestRoute()" (cleared)="clearRoute()" />
     <app-freshness-filter [(selected)]="freshnessFilter" />
     <app-nearest-list [medication]="medication" [freshness]="freshnessFilter()" [origin]="origin()"
       [originLabel]="originLabel()" [refreshKey]="refreshTick()" (pharmacySelected)="onPharmacySelected($event)" />

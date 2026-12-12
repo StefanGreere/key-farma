@@ -1,0 +1,36 @@
+<section class="route" aria-live="polite">
+  @if (state().status === 'loading') {
+  <p class="info">Se calculeaza ruta...</p>
+  } @else if (done(); as d) {
+  <h2>{{ d.option.straightLine ? 'Distanta in linie dreapta' : 'Ruta cea mai rapida' }}</h2>
+  <p class="summary">
+    <strong>{{ d.option.destination.name }}</strong><br />
+    @if (d.option.minutes !== null) {
+    {{ formatMinutes(d.option.minutes) }} cu masina, {{ d.option.km.toFixed(1) }} km
+    } @else {
+    {{ d.option.km.toFixed(1) }} km in linie dreapta
+    }
+  </p>
+  @if (d.option.straightLine) {
+  <p class="warning">Serviciul de rutare nu a raspuns. Afisam distanta in linie dreapta pana la cea mai apropiata farmacie.</p>
+  } @else if (d.candidates > 1) {
+  <p class="hint">Aleasa dintre cele mai apropiate {{ d.candidates }} farmacii cu stoc.</p>
+  }
+  @if (d.option.steps.length) {
+  <details>
+    <summary>Indicatii ({{ d.option.steps.length }} pasi)</summary>
+    <ol class="steps">
+      @for (step of d.option.steps; track $index) {
+      <li>{{ step }}</li>
+      }
+    </ol>
+  </details>
+  }
+  <button type="button" class="link" (click)="cleared.emit()">Sterge ruta</button>
+  } @else {
+  @if (errorMessage(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+  }
+  <button type="button" class="primary" (click)="requested.emit()">Arata ruta cea mai rapida</button>
+  }
+</section>

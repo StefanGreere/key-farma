@@ -1,3 +1,6 @@
+import type Graphic from '@arcgis/core/Graphic.js';
+
+import { RouteDestination } from '../routing/routing';
 import { FRESHNESS, FreshnessClass } from '../stock/freshness';
 import { formatTimeAgo } from '../stock/time-ago';
 
@@ -5,6 +8,12 @@ import { formatTimeAgo } from '../stock/time-ago';
 export interface ReportTarget {
     id: number;
     name: string;
+}
+
+// ce face harta cand utilizatorul apasa butoanele din popup
+export interface PopupHandlers {
+    onReport(target: ReportTarget): void;
+    onRoute(destination: RouteDestination): void;
 }
 
 type Attributes = Record<string, any>;
@@ -28,8 +37,18 @@ function statusLine(freshness: FreshnessClass): HTMLElement {
     return paragraph;
 }
 
+function popupButton(label: string, color: string, onClick: () => void): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.style.cssText = `padding:6px 12px;border:none;border-radius:4px;background:${color};color:#fff;cursor:pointer`;
+    button.addEventListener('click', onClick);
+    return button;
+}
+
 // continutul popup-ului din stratul cu stoc
-export function buildStockPopup(attributes: Attributes, onReport: (target: ReportTarget) => void): HTMLElement {
+export function buildStockPopup(graphic: Graphic | null | undefined, handlers: PopupHandlers): HTMLElement {
+    const attributes: Attributes = graphic?.attributes ?? {};
     const root = document.createElement('div');
 
     root.append(line('Adresa', attributes['address'] || 'necunoscuta'));
@@ -45,13 +64,26 @@ export function buildStockPopup(attributes: Attributes, onReport: (target: Repor
         root.append(line('Ultimul raport', 'niciun raport in ultimele 72 de ore'));
     }
 
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = 'Raporteaza stocul';
-    button.style.cssText =
-        'margin-top:8px;padding:6px 12px;border:none;border-radius:4px;background:#00796b;color:#fff;cursor:pointer';
-    button.addEventListener('click', () => onReport({ id: attributes['id'], name: attributes['name'] }));
-    root.append(button);
+    const actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;gap:8px;margin-top:8px';
+
+    // butonul Traseu apare doar daca stim coordonatele farmaciei
+    const geometry = graphic?.geometry;
+    if (geometry?.type === 'point' && geometry.latitude != null && geometry.longitude != null) {
+        const destination: RouteDestination = {
+            id: attributes['id'],
+            name: attributes['name'],
+            lat: geometry.latitude,
+            lon: geometry.longitude,
+        };
+        actions.append(popupButton('Traseu', '#1565c0', () => handlers.onRoute(destination)));
+    }
+    actions.append(
+        popupButton('Raporteaza stocul', '#00796b', () =>
+            handlers.onReport({ id: attributes['id'], name: attributes['name'] }),
+        ),
+    );
+    root.append(actions);
 
     return root;
 }

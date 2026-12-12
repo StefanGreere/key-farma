@@ -1,14 +1,12 @@
 import GeoJSONLayer from '@arcgis/core/layers/GeoJSONLayer.js';
+import CustomContent from '@arcgis/core/popup/content/CustomContent.js';
 import PopupTemplate from '@arcgis/core/PopupTemplate.js';
 import UniqueValueRenderer from '@arcgis/core/renderers/UniqueValueRenderer.js';
 import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol.js';
 
 import { FRESHNESS, FreshnessClass } from '../stock/freshness';
 import { PharmacyFeatureCollection } from './pharmacy.models';
-
-import CustomContent from '@arcgis/core/popup/content/CustomContent.js';
-
-import { ReportTarget, buildStockPopup } from './stock-popup';
+import { PopupHandlers, buildStockPopup } from './stock-popup';
 
 const PHARMACIST_OUTLINE = '#1a237e';
 
@@ -89,7 +87,7 @@ export function toLayerCollection(collection: PharmacyFeatureCollection) {
 
 export function createStockLayer(
     collection: PharmacyFeatureCollection,
-    onReport: (target: ReportTarget) => void,
+    handlers: PopupHandlers,
 ): GeoJSONLayer {
     const blob = new Blob([JSON.stringify(toLayerCollection(collection))], {
         type: 'application/geo+json',
@@ -128,7 +126,7 @@ export function createStockLayer(
             content: [
                 new CustomContent({
                     outFields: ['*'],
-                    creator: (event) => buildStockPopup(event?.graphic?.attributes ?? {}, onReport),
+                    creator: (event) => buildStockPopup(event?.graphic, handlers),
                 }),
             ],
         }),
