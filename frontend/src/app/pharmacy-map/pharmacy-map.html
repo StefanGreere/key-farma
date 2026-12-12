@@ -6,6 +6,13 @@
     <section class="search-panel" aria-label="Filtre pentru stoc">
       <p class="selection">Stoc pentru: <strong>{{ medicationLabel(medication) }}</strong></p>
       <app-freshness-filter [(selected)]="freshnessFilter" />
+      <app-nearest-list
+        [medication]="medication"
+        [freshness]="freshnessFilter()"
+        [origin]="origin()"
+        [originLabel]="originLabel()"
+        (pharmacySelected)="onPharmacySelected($event)"
+      />
     </section>
     }
   </div>  <arcgis-zoom slot="top-left"></arcgis-zoom>
