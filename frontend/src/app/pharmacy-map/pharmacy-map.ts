@@ -285,9 +285,15 @@ export class PharmacyMap {
 
   // T22: actualizeaza bulinele schimbate direct in strat, fara sa reincarce harta
   private async applyLiveChanges(changes: LiveStockChange[]): Promise<void> {
+    if (changes.length === 0) {
+      return;
+    }
+    // lista se reimprospateaza imediat, chiar daca harta nu poate fi actualizata
+    this.liveTick.update((tick) => tick + 1);
+
     const layer = this.stockLayer;
     const request = this.stockRequest();
-    if (!layer || !request || changes.length === 0) {
+    if (!layer || !request) {
       return;
     }
     // clasele afisate acum (filtrele + lipsa + fara date)
@@ -326,7 +332,6 @@ export class PharmacyMap {
       if (missing) {
         this.refreshTick.update((tick) => tick + 1); // caz rar: cerem din nou tot stratul
       }
-      this.liveTick.update((tick) => tick + 1);
     } catch (error) {
       console.warn('Actualizarea live a hartii a esuat', error);
     }
